@@ -19,10 +19,10 @@ P21.CheckServerRequirements <- function(ServerSpecifications = NULL,
                                         RequiredPackages = c("dsBase",
                                                              "dsFredaP21",
                                                              "dsTidyverse"),
-                                        RequiredFunctions = c(assign = "P21.AugmentDataDS",
-                                                              assign = "P21.CurateDataDS",
+                                        RequiredFunctions = c(assign = "P21.EnrichDataDS",
+                                                              assign = "P21.RefineDataDS",
                                                               assign = "P21.DrawSampleDS",
-                                                              assign = "P21.PrepareRawDataSetDS"),
+                                                              assign = "P21.PrepareSourceDataSetDS"),
                                         DSConnections = NULL)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
@@ -30,8 +30,8 @@ P21.CheckServerRequirements <- function(ServerSpecifications = NULL,
   # DSConnections <- CCPConnections
   # RequiredPackages = c("dsBase", "dsFredaP21")
   # RequiredFunctions = c(aggregate = "GetReportingObjectDS",
-  #                       assign = "AugmentDataDS",
-  #                       assign = "CurateDataDS",
+  #                       assign = "EnrichDataDS",
+  #                       assign = "RefineDataDS",
   #                       assign = "ExtractFromListDS")
 
   # --- Argument Validation ---

@@ -1,6 +1,6 @@
 Package: dsFredaP21Client
 Title: Enabling Data Science with P21 data
-Version: 0.3.02
+Version: 0.4.00
 Authors@R: 
     person("Bastian", "Reiter", , "b.reiter@med.uni-frankfurt.de", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-1088-0502"))
@@ -9,7 +9,6 @@ URL: https://github.com/BastianReiter/dsFredaP21Client
 License: GPL (>= 3)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
 Imports:
     assertthat,
     cli,
@@ -40,3 +39,4 @@ Remotes:
     BastianReiter/dsFredaP21,
     BastianReiter/dsFredaClient,
     datashield/dsBaseClient
+Config/roxygen2/version: 8.1.1

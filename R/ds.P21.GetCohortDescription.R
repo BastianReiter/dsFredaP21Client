@@ -6,8 +6,8 @@
 #'
 #' Linked to server-side \code{AGGREGATE} function \code{GetCohortDescriptionDS()}.
 #'
-#' @param DataSetName \code{string} - Name of Data Set object (list) on server, usually "RawDataSet", "CuratedDataSet" or "AugmentedDataSet" - Default: "AugmentedDataSet"
-#' @param Stage \code{string} - Indicating the transformation stage of the described data set, one of "Raw" / "Curated" / "Augmented" - Default: "Augmented"
+#' @param DataSetName \code{string} - Name of Data Set object (list) on server, usually "SourceDataSet", "RefinedDataSet" or "EnrichedDataSet" - Default: "EnrichedDataSet"
+#' @param Stage \code{string} - Indicating the transformation stage of the described data set, one of "Source" / "Refined" / "Enriched" - Default: "Enriched"
 #' @param DSConnections \code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.
 #' @param DS.async \code{logical} - Value of argument 'async' in \code{DSI::datashield.assign()} / \code{DSI::datashield.aggregate()} - Default: \code{dsFredaClient::Set.DSSettings$DS.async}
 #'
@@ -21,15 +21,15 @@
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ds.P21.GetCohortDescription <- function(DataSetName = "P21.AugmentedDataSet",
-                                        Stage = "Augmented",
+ds.P21.GetCohortDescription <- function(DataSetName = "P21.EnrichedDataSet",
+                                        Stage = "Enriched",
                                         DSConnections = NULL,
                                         DS.async = dsFredaClient::Set.DSSettings$DS.async)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
-  # DataSetName <- "AugmentedDataSet"
-  # Stage <- "ADS"
+  # DataSetName <- "EnrichedDataSet"
+  # Stage <- "EDS"
   # DSConnections <- CCPConnections
   # DS.async <- FALSE
 

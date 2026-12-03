@@ -10,16 +10,16 @@ export(GetServerWorkspaceInfo)
 export(MakeBoxPlot)
 export(MakeColumnPlot)
 export(P21.CheckServerRequirements)
-export(P21.LoadRawDataSet)
+export(P21.LoadSourceDataSet)
 export(ds.ExtractFromList)
 export(ds.FilterTable)
 export(ds.GetCrossTab)
-export(ds.GetCurationReport)
 export(ds.GetDataSetCheck)
 export(ds.GetFeatureInfo)
 export(ds.GetFrequencyTable)
 export(ds.GetObjectMetaData)
 export(ds.GetObjectStatus)
+export(ds.GetRefinementReport)
 export(ds.GetSampleStatistics)
 export(ds.GetTTEModel)
 export(ds.GetTableCheck)
@@ -27,11 +27,11 @@ export(ds.JoinTables)
 export(ds.MakeList)
 export(ds.MutateTable)
 export(ds.P21.AssessComorbidity)
-export(ds.P21.AugmentData)
 export(ds.P21.DrawSample)
+export(ds.P21.EnrichData)
 export(ds.P21.GetCohortDescription)
-export(ds.P21.UnpackAugmentedDataSet)
-export(ds.P21.UnpackCuratedDataSet)
+export(ds.P21.UnpackEnrichedDataSet)
+export(ds.P21.UnpackRefinedDataSet)
 export(ggTheme)
 export(gtTheme)
 import(assertthat)
@@ -40,35 +40,37 @@ import(purrr)
 import(stringr)
 import(tibble)
 import(tidyr)
-importFrom(dsFredaClient,AddCumulativeRow)
-importFrom(dsFredaClient,CheckDSConnections)
-importFrom(dsFredaClient,DisplayTimeSeries)
-importFrom(dsFredaClient,ExploreFeature)
-importFrom(dsFredaClient,ExportPlot)
-importFrom(dsFredaClient,GetEligibleValues)
-importFrom(dsFredaClient,GetServerOpalDBInfo)
-importFrom(dsFredaClient,GetServerResourcesInfo)
-importFrom(dsFredaClient,GetServerWorkspaceInfo)
-importFrom(dsFredaClient,MakeBoxPlot)
-importFrom(dsFredaClient,MakeColumnPlot)
-importFrom(dsFredaClient,MakeFunctionMessage)
-importFrom(dsFredaClient,PrintMessages)
-importFrom(dsFredaClient,ds.ExtractFromList)
-importFrom(dsFredaClient,ds.FilterTable)
-importFrom(dsFredaClient,ds.GetCrossTab)
-importFrom(dsFredaClient,ds.GetCurationReport)
-importFrom(dsFredaClient,ds.GetDataSetCheck)
-importFrom(dsFredaClient,ds.GetFeatureInfo)
-importFrom(dsFredaClient,ds.GetFrequencyTable)
-importFrom(dsFredaClient,ds.GetObjectMetaData)
-importFrom(dsFredaClient,ds.GetObjectStatus)
-importFrom(dsFredaClient,ds.GetSampleStatistics)
-importFrom(dsFredaClient,ds.GetTTEModel)
-importFrom(dsFredaClient,ds.GetTableCheck)
-importFrom(dsFredaClient,ds.JoinTables)
-importFrom(dsFredaClient,ds.MakeList)
-importFrom(dsFredaClient,ds.MutateTable)
-importFrom(dsFredaClient,ds.PrepareRawData)
-importFrom(dsFredaClient,ggTheme)
-importFrom(dsFredaClient,gtTheme)
+importFrom(dsFredaClient,
+  AddCumulativeRow,
+  CheckDSConnections,
+  DisplayTimeSeries,
+  ExploreFeature,
+  ExportPlot,
+  GetEligibleValues,
+  GetServerOpalDBInfo,
+  GetServerResourcesInfo,
+  GetServerWorkspaceInfo,
+  MakeBoxPlot,
+  MakeColumnPlot,
+  MakeFunctionMessage,
+  PrintMessages,
+  ds.ExtractFromList,
+  ds.FilterTable,
+  ds.GetCrossTab,
+  ds.GetDataSetCheck,
+  ds.GetFeatureInfo,
+  ds.GetFrequencyTable,
+  ds.GetObjectMetaData,
+  ds.GetObjectStatus,
+  ds.GetRefinementReport,
+  ds.GetSampleStatistics,
+  ds.GetTTEModel,
+  ds.GetTableCheck,
+  ds.JoinTables,
+  ds.MakeList,
+  ds.MutateTable,
+  ds.PrepareSourceData,
+  ggTheme,
+  gtTheme
+)
 importFrom(magrittr,"%>%")
