@@ -5,19 +5,19 @@
 \title{ds.P21.DrawSample}
 \usage{
 ds.P21.DrawSample(
-  RawDataSetName = "P21.RawDataSet",
+  SourceDataSetName = "P21.SourceDataSet",
   SampleSize = 100,
-  SampleName = "P21.RDSSample",
+  SampleName = "P21.SDSSample",
   DSConnections = NULL,
   DS.async = dsFredaClient::Set.DSSettings$DS.async
 )
 }
 \arguments{
-\item{RawDataSetName}{\code{string} - Name of a \code{list} object on server}
+\item{SourceDataSetName}{\code{string} - Name of a \code{list} object on server}
 
 \item{SampleSize}{\code{integer} - Number of patients per Server}
 
-\item{SampleName}{\code{string} - Option to assign subset of 'RawDataSet' a different object name on servers}
+\item{SampleName}{\code{string} - Option to assign subset of 'SourceDataSet' a different object name on servers}
 
 \item{DSConnections}{\code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.}
 
@@ -28,7 +28,7 @@ A \code{list} of messages about object assignment for monitoring purposes
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} \cr\cr
-Draw a random sample from Raw Data Set
+Draw a random sample from Source Data Set
 }
 \details{
 Linked to server-side ASSIGN method \code{DrawSampleDS()}

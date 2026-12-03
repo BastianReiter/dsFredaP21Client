@@ -7,38 +7,11 @@ library(usethis)
 # Meta Data transported from dsFredaP21 package
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Meta.ADS <- dsFredaP21::Meta.ADS
-Meta.Tables <- dsFredaP21::Meta.Tables
-Meta.Features <- dsFredaP21::Meta.Features
-Meta.Values <- dsFredaP21::Meta.Values
-Set.CurationProcess <- dsFredaP21::Set.CurationProcess
-Set.DataRemediation <- dsFredaP21::Set.DataRemediation
-Set.Dictionary <- dsFredaP21::Set.Dictionary
-Set.FeatureRequirements <- dsFredaP21::Set.FeatureRequirements
-Set.FeatureTracking <- dsFredaP21::Set.FeatureTracking
-Set.FuzzyStringMatching <- dsFredaP21::Set.FuzzyStringMatching
-Set.PrimaryTableCleaning <- dsFredaP21::Set.PrimaryTableCleaning
-Set.RecordSubsumption <- dsFredaP21::Set.RecordSubsumption
-Set.SecondaryTableCleaning <- dsFredaP21::Set.SecondaryTableCleaning
-Set.TransformativeExpressions <- dsFredaP21::Set.TransformativeExpressions
+FREDAModule.P21 <- dsFredaP21::FREDAModule.P21
+Meta.EDS <- dsFredaP21::Meta.EDS
 
-
-use_data(Meta.ADS, overwrite = TRUE)
-use_data(Meta.Tables, overwrite = TRUE)
-use_data(Meta.Features, overwrite = TRUE)
-use_data(Meta.Values, overwrite = TRUE)
-use_data(Set.CurationProcess, overwrite = TRUE)
-use_data(Set.DataRemediation, overwrite = TRUE)
-use_data(Set.DiagnosisAssociation, overwrite = TRUE)
-use_data(Set.DiagnosisRedundancy, overwrite = TRUE)
-use_data(Set.Dictionary, overwrite = TRUE)
-use_data(Set.FeatureRequirements, overwrite = TRUE)
-use_data(Set.FeatureTracking, overwrite = TRUE)
-use_data(Set.FuzzyStringMatching, overwrite = TRUE)
-use_data(Set.PrimaryTableCleaning, overwrite = TRUE)
-use_data(Set.RecordSubsumption, overwrite = TRUE)
-use_data(Set.SecondaryTableCleaning, overwrite = TRUE)
-use_data(Set.TransformativeExpressions, overwrite = TRUE)
+usethis::use_data(FREDAModule.P21, overwrite = TRUE)
+usethis::use_data(Meta.EDS, overwrite = TRUE)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

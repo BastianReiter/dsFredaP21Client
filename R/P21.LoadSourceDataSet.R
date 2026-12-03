@@ -1,10 +1,11 @@
 
-#' P21.LoadRawDataSet
+#' P21.LoadSourceDataSet
 #'
 #' `r lifecycle::badge("experimental")` \cr\cr
-#' Load data from resources into R session on servers.
+#' Load data from resources into R sessions on servers.
 #'
 #' @param ServerSpecifications \code{data.frame} - Same \code{data.frame} used for login. Used here only for acquisition of server-specific project names (in case they are differing) - Default: \code{NULL} for virtual project
+#' @param FREDAModule \code{list} - A FREDA module containing meta data and processing settings
 #' @param ResourceNames.Mapping \code{character vector} - Usually the expected/required (generic) \code{resource} names. Can optionally be a named vector, with the names being expected names of \code{resources} and the vector values being the names of the assigned R \code{data.frames}.
 #' @param ResourceNames.Dictionary Optional \code{list} of named \code{character vectors} - To enable server-specific mapping of deviating to required resource names. Names of list elements must match server names. For rules that should be applied on all servers, choose form \code{list(All = c('LookupName' = 'RequiredName'))}.
 #' @param RunAssignmentChecks \code{logical} Indicating whether assignment checks should be performed or omitted for reduced execution time - Default: \code{TRUE}
@@ -17,18 +18,19 @@
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-P21.LoadRawDataSet <- function(ServerSpecifications = NULL,
-                               ResourceNames.Mapping = setNames(dsFredaP21Client::Meta.Tables$TableName.Curated, nm = dsFredaP21Client::Meta.Tables$TableName.Raw),
-                               ResourceNames.Dictionary = NULL,
-                               RunAssignmentChecks = TRUE,
-                               DSConnections = NULL,
-                               DS.async = dsFredaClient::Set.DSSettings$DS.async)
+P21.LoadSourceDataSet <- function(ServerSpecifications = NULL,
+                                  FREDAModule = dsFredaP21Client::FREDAModule.P21,
+                                  ResourceNames.Mapping = NULL,
+                                  ResourceNames.Dictionary = NULL,
+                                  RunAssignmentChecks = TRUE,
+                                  DSConnections = NULL,
+                                  DS.async = dsFredaClient::Set.DSSettings$DS.async)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
   # ServerSpecifications <- NULL
-  # ResourceNames.Mapping <- setNames(dsFredaP21Client::Meta.Tables$TableName.Curated,
-  #                                   nm = dsFredaP21Client::Meta.Tables$TableName.Raw)
+  # ResourceNames.Mapping <- setNames(dsFredaP21Client::Meta.Tables$TableName.Refined,
+  #                                   nm = dsFredaP21Client::Meta.Tables$TableName.Source)
   # ResourceNames.Dictionary <- list(ServerA = c(FALL = "Fall"),
   #                             ServerB = c(opsc = "OPS"))
   # RunAssignmentChecks <- TRUE
@@ -36,14 +38,20 @@ P21.LoadRawDataSet <- function(ServerSpecifications = NULL,
   # DS.async <- FALSE
 
   # --- Argument Validation ---
-  assert_that(is.character(ResourceNames.Mapping),
+  assert_that(is.list(FREDAModule),
               is.flag(RunAssignmentChecks),
               is.flag(DS.async))
   if (!is.null(ServerSpecifications)) { assert_that(is.data.frame(ServerSpecifications)) }
+  if (!is.null(ResourceNames.Mapping)) { assert_that(is.character(ResourceNames.Mapping)) }
   if (!is.null(ResourceNames.Dictionary)) { assert_that(is.list(ResourceNames.Dictionary)) }
 
   # Check validity of 'DSConnections' or find them programmatically if none are passed
   DSConnections <- CheckDSConnections(DSConnections)
+
+#-------------------------------------------------------------------------------
+
+  if (is.null(ResourceNames.Mapping)) { ResourceNames.Mapping <- setNames(FREDAModule$MetaData$Tables$TableName.Refined,
+                                                                          nm = FREDAModule$MetaData$Tables$TableName.Source) }
 
 #-------------------------------------------------------------------------------
 
@@ -75,8 +83,8 @@ P21.LoadRawDataSet <- function(ServerSpecifications = NULL,
                           filter(Server == ServerNames[i],
                                  IsAvailable == TRUE,
                                  IsRequired == TRUE) %>%
-                          mutate(RTableName = case_when(ResourceName.Generic %in% names(ResourceNames.Mapping) ~ paste0("P21.RDS.", ResourceNames.Mapping[ResourceName.Generic]),
-                                                        .default = paste0("P21.RDS.", ResourceName.Generic)))
+                          mutate(RTableName = case_when(ResourceName.Generic %in% names(ResourceNames.Mapping) ~ paste0("P21.SDS.", ResourceNames.Mapping[ResourceName.Generic]),
+                                                        .default = paste0("P21.SDS.", ResourceName.Generic)))
 
       # Loop through available and required resources and assign their content to data.frames in R session
       for (j in 1:nrow(ResourcesToR))
@@ -121,7 +129,7 @@ P21.LoadRawDataSet <- function(ServerSpecifications = NULL,
       for(tablename in ResourceNames.Mapping)
       {
           # Make sure assignment was successful on all servers
-          ObjectStatus_Table <- ds.GetObjectStatus(ObjectName = paste0("P21.RDS.", tablename),
+          ObjectStatus_Table <- ds.GetObjectStatus(ObjectName = paste0("P21.SDS.", tablename),
                                                    DSConnections = DSConnections,
                                                    DS.async = DS.async)
 
@@ -137,11 +145,11 @@ P21.LoadRawDataSet <- function(ServerSpecifications = NULL,
 
 
 #-------------------------------------------------------------------------------
-# Assign list 'P21.RawDataSet' on all servers
+# Assign list 'P21.SourceDataSet' on all servers
 #-------------------------------------------------------------------------------
 
   # Create list of vectors (one for each server) containing names of actually existing data.frames
-  ExistingRDSTables <- paste0("P21.RDS.", ResourceNames.Mapping) %>%
+  ExistingSDSTables <- paste0("P21.SDS.", ResourceNames.Mapping) %>%
                             map(function(tablename)
                                 {
                                     if (!is.na(tablename))
@@ -151,32 +159,32 @@ P21.LoadRawDataSet <- function(ServerSpecifications = NULL,
                                         return(NULL)
                                     }
                                 }) %>%
-                            set_names(paste0("P21.RDS.", ResourceNames.Mapping)) %>%
+                            set_names(paste0("P21.SDS.", ResourceNames.Mapping)) %>%
                             list_transpose() %>%
                             map(\(TableNames) names(TableNames[TableNames == TRUE]))
 
-  # For every server, consolidate all existing Raw Data Set tables in one list object called "P21.RawDataSet"
-  ExistingRDSTables %>%
-      purrr::iwalk(function(RDSTableNames, servername)
+  # For every server, consolidate all existing Source Data Set tables in one list object called "P21.SourceDataSet"
+  ExistingSDSTables %>%
+      purrr::iwalk(function(SDSTableNames, servername)
                    {
-                      # Note: Tables within list 'P21.RawDataSet' are named WITHOUT prefix 'P21.RDS.'
-                      dsFredaClient::ds.MakeList(ObjectNames = setNames(object = RDSTableNames,
-                                                                        nm = str_remove(RDSTableNames, "P21.RDS.")),
-                                                 OutputName = "P21.RawDataSet",
+                      # Note: Tables within list 'P21.SourceDataSet' are named WITHOUT prefix 'P21.SDS.'
+                      dsFredaClient::ds.MakeList(ObjectNames = setNames(object = SDSTableNames,
+                                                                        nm = str_remove(SDSTableNames, "P21.SDS.")),
+                                                 OutputName = "P21.SourceDataSet",
                                                  DSConnections = DSConnections[servername],
                                                  DS.async = DS.async)
                    })
 
   if (RunAssignmentChecks == TRUE)
   {
-      # Make sure assignment of RawDataSet was successful on all servers
-      ObjectStatus_RawDataSet <- ds.GetObjectStatus(ObjectName = "P21.RawDataSet",
+      # Make sure assignment of SourceDataSet was successful on all servers
+      ObjectStatus_SourceDataSet <- ds.GetObjectStatus(ObjectName = "P21.SourceDataSet",
                                                     DSConnections = DSConnections,
                                                     DS.async = DS.async)
 
-      # Add info about RawDataSet assignment to Messages
+      # Add info about SourceDataSet assignment to Messages
       Messages$Assignment <- c(Messages$Assignment,
-                               ObjectStatus_RawDataSet$ObjectValidity)
+                               ObjectStatus_SourceDataSet$ObjectValidity)
   }
 
 

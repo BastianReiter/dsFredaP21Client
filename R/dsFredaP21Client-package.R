@@ -14,7 +14,7 @@
 #' @importFrom dsFredaClient ds.ExtractFromList
 #' @importFrom dsFredaClient ds.FilterTable
 #' @importFrom dsFredaClient ds.GetCrossTab
-#' @importFrom dsFredaClient ds.GetCurationReport
+#' @importFrom dsFredaClient ds.GetRefinementReport
 #' @importFrom dsFredaClient ds.GetDataSetCheck
 #' @importFrom dsFredaClient ds.GetFeatureInfo
 #' @importFrom dsFredaClient ds.GetFrequencyTable
@@ -26,7 +26,7 @@
 #' @importFrom dsFredaClient ds.JoinTables
 #' @importFrom dsFredaClient ds.MakeList
 #' @importFrom dsFredaClient ds.MutateTable
-#' @importFrom dsFredaClient ds.PrepareRawData
+#' @importFrom dsFredaClient ds.PrepareSourceData
 #' @importFrom dsFredaClient ExploreFeature
 #' @importFrom dsFredaClient ExportPlot
 #' @importFrom dsFredaClient GetEligibleValues
@@ -57,7 +57,7 @@ dsFredaClient::ds.FilterTable
 dsFredaClient::ds.GetCrossTab
 
 #' @export
-dsFredaClient::ds.GetCurationReport
+dsFredaClient::ds.GetRefinementReport
 
 #' @export
 dsFredaClient::ds.GetDataSetCheck

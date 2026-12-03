@@ -1,15 +1,15 @@
 
-#' ds.P21.AugmentData
+#' ds.P21.EnrichData
 #'
-#' `r lifecycle::badge("stable")` \cr\cr
-#' Transforms curated CCP core data set (CDM) into augmented data set (ADM)
+#' `r lifecycle::badge("experimental")` \cr\cr
+#' Transforms Refined P21 data set (RDS) into Enriched data set (EDS)
 #'
-#' Linked to server-side ASSIGN method \code{AugmentDataDS()}
+#' Linked to server-side ASSIGN method \code{EnrichDataDS()}
 #'
-#' @param CuratedDataSetName \code{string} - Name of the Curated Data Set object on server - Default: 'CuratedDataSet'
-#' @param OutputName \code{string} - Name of output object to be assigned on server - Default: 'AugmentationOutput'
+#' @param RefinedDataSetName \code{string} - Name of the Refined Data Set object on server - Default: 'P21.RefinedDataSet'
+#' @param OutputName \code{string} - Name of output object to be assigned on server - Default: 'EnrichmentOutput'
 #' @param RunAssignmentChecks \code{logical} Indicating whether assignment checks should be performed or omitted for reduced execution time - Default: \code{TRUE}
-#' @param UnpackAugmentedDataSet \code{logical} indicating whether the Augmented Data Set \code{list} should be unpacked so that tables \code{data.frames} are directly accessible - Default: \code{TRUE}
+#' @param UnpackEnrichedDataSet \code{logical} indicating whether the Enriched Data Set \code{list} should be unpacked so that tables \code{data.frames} are directly accessible - Default: \code{TRUE}
 #' @param DSConnections \code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.
 #' @param DS.async \code{logical} - Value of argument 'async' in \code{DSI::datashield.assign()} / \code{DSI::datashield.aggregate()} - Default: \code{dsFredaClient::Set.DSSettings$DS.async}
 #'
@@ -19,27 +19,27 @@
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ds.P21.AugmentData <- function(CuratedDataSetName = "P21.CuratedDataSet",
-                               OutputName = "P21.AugmentationOutput",
+ds.P21.EnrichData <- function(RefinedDataSetName = "P21.RefinedDataSet",
+                               OutputName = "P21.EnrichmentOutput",
                                RunAssignmentChecks = TRUE,
-                               UnpackAugmentedDataSet = TRUE,
+                               UnpackEnrichedDataSet = TRUE,
                                DSConnections = NULL,
                                DS.async = dsFredaClient::Set.DSSettings$DS.async)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
-  # CuratedDataSetName <- "CuratedDataSet"
-  # OutputName <- "AugmentationOutput"
+  # RefinedDataSetName <- "RefinedDataSet"
+  # OutputName <- "EnrichmentOutput"
   # RunAssignmentChecks <- TRUE
-  # UnpackAugmentedDataSet <- TRUE
+  # UnpackEnrichedDataSet <- TRUE
   # DSConnections <- CCPConnections
   # DS.async <- FALSE
 
   # --- Argument Validation ---
-  assert_that(is.string(CuratedDataSetName),
+  assert_that(is.string(RefinedDataSetName),
               is.string(OutputName),
               is.flag(RunAssignmentChecks),
-              is.flag(UnpackAugmentedDataSet),
+              is.flag(UnpackEnrichedDataSet),
               is.flag(DS.async))
 
   # Check validity of 'DSConnections' or find them programmatically if none are passed
@@ -50,22 +50,22 @@ ds.P21.AugmentData <- function(CuratedDataSetName = "P21.CuratedDataSet",
   # Initiate output messaging objects
   Messages <- list()
   if (RunAssignmentChecks == TRUE) { Messages$Assignment <- list() }
-  Messages$AugmentationCompletion <- list()
+  Messages$EnrichmentCompletion <- list()
 
 
-# Trigger dsFredaP21::P21.AugmentDataDS()
+# Trigger dsFredaP21::P21.EnrichDataDS()
 #-------------------------------------------------------------------------------
 
   # Execute the server-side function call
   DSI::datashield.assign(conns = DSConnections,
                          symbol = OutputName,
-                         value = call("P21.AugmentDataDS",
-                                      CuratedDataSetName.S = CuratedDataSetName),
+                         value = call("P21.EnrichDataDS",
+                                      RefinedDataSetName.S = RefinedDataSetName),
                          async = DS.async)
 
   if (RunAssignmentChecks == TRUE)
   {
-      # Call helper function to check if assignment of AugmentationOutput succeeded
+      # Call helper function to check if assignment of EnrichmentOutput succeeded
       Messages$Assignment <- c(Messages$Assignment,
                                ds.GetObjectStatus(ObjectName = OutputName,
                                                   DSConnections = DSConnections,
@@ -74,39 +74,39 @@ ds.P21.AugmentData <- function(CuratedDataSetName = "P21.CuratedDataSet",
 
 
 
-# Extract objects from list returned by AugmentDataDS() and assign them to R server sessions
+# Extract objects from list returned by EnrichDataDS() and assign them to R server sessions
 #-------------------------------------------------------------------------------
 
-  AugmentationOutputObjects <- c("P21.AugmentedDataSet",
-                                 "P21.AugmentationReport",
+  EnrichmentOutputObjects <- c("P21.EnrichedDataSet",
+                                 "P21.EnrichmentReport",
                                  "Messages")
 
-  for(i in 1:length(AugmentationOutputObjects))
+  for(i in 1:length(EnrichmentOutputObjects))
   {
       # Execute server-side assign function
       DSI::datashield.assign(conns = DSConnections,
-                             symbol = unname(AugmentationOutputObjects[i]),
+                             symbol = unname(EnrichmentOutputObjects[i]),
                              value = call("ExtractFromListDS",
                                           ListName.S = OutputName,
-                                          ObjectName.S = AugmentationOutputObjects[i]),
+                                          ObjectName.S = EnrichmentOutputObjects[i]),
                              async = DS.async)
 
       if (RunAssignmentChecks == TRUE)
       {
           # Call helper function to check if object assignment succeeded
           Messages$Assignment <- c(Messages$Assignment,
-                                   ds.GetObjectStatus(ObjectName = unname(AugmentationOutputObjects[i]),
+                                   ds.GetObjectStatus(ObjectName = unname(EnrichmentOutputObjects[i]),
                                                       DSConnections = DSConnections,
                                                       DS.async = DS.async))
       }
   }
 
-# Optionally unpack (unlist) AugmentedDataSet
+# Optionally unpack (unlist) EnrichedDataSet
 #-------------------------------------------------------------------------------
-  if (UnpackAugmentedDataSet == TRUE)
+  if (UnpackEnrichedDataSet == TRUE)
   {
-      # Define ADS table names
-      P21TableNames.ADS <- c("Case",
+      # Define EDS table names
+      P21TableNames.EDS <- c("Case",
                              "Diagnosis",
                              "Events",
                              "Patient",
@@ -114,21 +114,21 @@ ds.P21.AugmentData <- function(CuratedDataSetName = "P21.CuratedDataSet",
                              "PatientHIVCancer",
                              "Procedures")
 
-      for(i in 1:length(P21TableNames.ADS))
+      for(i in 1:length(P21TableNames.EDS))
       {
           # Execute server-side assign function
           DSI::datashield.assign(conns = DSConnections,
-                                 symbol = paste0("P21.ADS.", P21TableNames.ADS[i]),      # E.g. 'ADS.Events'
+                                 symbol = paste0("P21.EDS.", P21TableNames.EDS[i]),      # E.g. 'EDS.Events'
                                  value = call("ExtractFromListDS",
-                                              ListName.S = "P21.AugmentedDataSet",
-                                              ObjectName.S = P21TableNames.ADS[i]),
+                                              ListName.S = "P21.EnrichedDataSet",
+                                              ObjectName.S = P21TableNames.EDS[i]),
                                  async = DS.async)
 
           if (RunAssignmentChecks == TRUE)
           {
               # Call helper function to check if object assignment succeeded
               Messages$Assignment <- c(Messages$Assignment,
-                                       ds.GetObjectStatus(ObjectName = paste0("P21.ADS.", P21TableNames.ADS[i]),
+                                       ds.GetObjectStatus(ObjectName = paste0("P21.EDS.", P21TableNames.EDS[i]),
                                                           DSConnections = DSConnections,
                                                           DS.async = DS.async))
           }
@@ -155,28 +155,28 @@ ds.P21.AugmentData <- function(CuratedDataSetName = "P21.CuratedDataSet",
                                         async = DS.async)
 
   # Create table object for output
-  AugmentationCompletionCheck <- Messages %>%
-                                      map(\(ServerMessages) tibble(CheckAugmentationCompletion = ServerMessages$CheckAugmentationCompletion) ) %>%
+  EnrichmentCompletionCheck <- Messages %>%
+                                      map(\(ServerMessages) tibble(CheckEnrichmentCompletion = ServerMessages$CheckEnrichmentCompletion) ) %>%
                                       list_rbind(names_to = "ServerName")
 
-  # Create vector of messages informing about Augmentation completion
-  Messages$AugmentationCompletion <- Messages %>%
+  # Create vector of messages informing about Enrichment completion
+  Messages$EnrichmentCompletion <- Messages %>%
                                           imap(function(ServerMessages, servername)
                                                {
-                                                  case_when(ServerMessages$CheckAugmentationCompletion == "green" ~ MakeFunctionMessage(Text = paste0("Augmentation on server '", servername, "' performed successfully!"),
+                                                  case_when(ServerMessages$CheckEnrichmentCompletion == "green" ~ MakeFunctionMessage(Text = paste0("Enrichment on server '", servername, "' performed successfully!"),
                                                                                                                                  IsClassSuccess = TRUE),
-                                                            ServerMessages$CheckAugmentationCompletion == "yellow" ~ MakeFunctionMessage(Text = paste0("Augmentation on server '", servername, "' performed with warnings!"),
+                                                            ServerMessages$CheckEnrichmentCompletion == "yellow" ~ MakeFunctionMessage(Text = paste0("Enrichment on server '", servername, "' performed with warnings!"),
                                                                                                                                   IsClassWarning = TRUE),
-                                                            ServerMessages$CheckAugmentationCompletion == "red" ~ MakeFunctionMessage(Text = paste0("Augmentation on server '", servername, "' could not be performed!"),
+                                                            ServerMessages$CheckEnrichmentCompletion == "red" ~ MakeFunctionMessage(Text = paste0("Enrichment on server '", servername, "' could not be performed!"),
                                                                                                                                IsClassFailure = TRUE),
-                                                            TRUE ~ MakeFunctionMessage(Text = paste0("Augmentation on server '", servername, "' could not be assessed."),
+                                                            TRUE ~ MakeFunctionMessage(Text = paste0("Enrichment on server '", servername, "' could not be assessed."),
                                                                                        IsClassFailure = TRUE))
                                                }) %>%
                                           list_c()
 
   # Add topic element to start of vector
-  Messages$AugmentationCompletion <- c(Topic = "Augmentation process completion",
-                                       Messages$AugmentationCompletion)
+  Messages$EnrichmentCompletion <- c(Topic = "Enrichment process completion",
+                                       Messages$EnrichmentCompletion)
 
 
 
@@ -186,7 +186,7 @@ ds.P21.AugmentData <- function(CuratedDataSetName = "P21.CuratedDataSet",
   # Print messages on console
   PrintMessages(Messages)
 
-  # Invisibly return Messages and Augmentation completion check object
+  # Invisibly return Messages and Enrichment completion check object
   invisible(list(Messages = Messages,
-                 AugmentationCompletionCheck = AugmentationCompletionCheck))
+                 EnrichmentCompletionCheck = EnrichmentCompletionCheck))
 }

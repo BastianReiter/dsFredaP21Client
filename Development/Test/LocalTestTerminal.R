@@ -53,28 +53,28 @@ options(datashield.errors.print = TRUE)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #TestData <- readRDS("../dsCCPhos/Development/Data/RealData/CCPRealData_Frankfurt.rds")
-TestData <- readRDS("../dsCCPhos/Development/Data/TestData/CCPTestData.rds")
+TestData <- readRDS("../Data/CCP/CCPTestData2026.rds")
 
 # Definition of resources pointing to csv-files containing P21 data
 Resource.FAB.csv <- resourcer::newResource(name = "Resource.FAB.csv",
                                            #url = "file://./Development/Test/DummyData.csv",
-                                           url = "file://localhost/C:/Users/Basti/ARBEIT Lokal/dsFredaP21/Development/Data/RealData/FAB.csv",
+                                           url = "file://localhost/C:/Users/Basti/ARBEIT Lokal/Data/P21/FAB.csv",
                                            format = "csv")
 Resource.Fall.csv <- resourcer::newResource(name = "Resource.Fall.csv",
                                            #url = "file://./Development/Test/DummyData.csv",
-                                           url = "file://localhost/C:/Users/Basti/ARBEIT Lokal/dsFredaP21/Development/Data/RealData/Fall.csv",
+                                           url = "file://localhost/C:/Users/Basti/ARBEIT Lokal/Data/P21/Fall.csv",
                                            format = "csv")
 Resource.ICD.csv <- resourcer::newResource(name = "Resource.ICD.csv",
                                            #url = "file://./Development/Test/DummyData.csv",
-                                           url = "file://localhost/C:/Users/Basti/ARBEIT Lokal/dsFredaP21/Development/Data/RealData/ICD.csv",
+                                           url = "file://localhost/C:/Users/Basti/ARBEIT Lokal/Data/P21/ICD.csv",
                                            format = "csv")
 Resource.OPS.csv <- resourcer::newResource(name = "Resource.OPS.csv",
                                            #url = "file://./Development/Test/DummyData.csv",
-                                           url = "file://localhost/C:/Users/Basti/ARBEIT Lokal/dsFredaP21/Development/Data/RealData/OPS.csv",
+                                           url = "file://localhost/C:/Users/Basti/ARBEIT Lokal/Data/P21/OPS.csv",
                                            format = "csv")
 
 
-CCPConnections <- dsCCPhosClient::ConnectToVirtualCCP(CCPTestData = TestData,
+CCPConnections <- dsCCPhosClient::ConnectToVirtualCCP(CCPData = TestData,
                                                       NumberOfServers = 3,
                                                       NumberOfPatientsPerServer = 1000,
                                                       AddedDsPackages = c("dsTidyverse",
@@ -84,25 +84,26 @@ CCPConnections <- dsCCPhosClient::ConnectToVirtualCCP(CCPTestData = TestData,
                                                                        ICD = Resource.ICD.csv,
                                                                        OPS = Resource.OPS.csv))
 
-dsCCPhosClient::CCP.QuickProcessingRun()
+CCPProcessing <- dsCCPhosClient::CCP.PreprocessingQuickRun(MetaDataKey = "26e007815c68f4b3dbb5f9c0c218eb505a3ea1c485e96659")
+
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Check server requirements using dsCCPhosClient::CheckServerRequirements()
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-dsCCPhosClient::CheckServerRequirements()
+#dsCCPhosClient::CheckServerRequirements()
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Load P21 Raw Data Set (RDS) from resources to R sessions on servers
+# Load P21 Source Data Set (SDS) from resources to R sessions on servers
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-P21.LoadRawDataSet(ServerSpecifications = NULL)
+P21.LoadSourceDataSet(ServerSpecifications = NULL)
 
 
-dsFredaClient::ds.PrepareRawData(RawDataSetName = "P21.RawDataSet",
+dsFredaClient::ds.PrepareSourceData(SourceDataSetName = "P21.SourceDataSet",
                                  Module = "P21",
-                                 RDSTableNames = dsFredaP21Client::Meta.Tables$TableName.Curated,
+                                 SDSTableNames = dsFredaP21Client::Meta.Tables$TableName.Refined,
                                  FeatureNames.Dictionary = list(Case = c("Aufnahmegrund" = NA,      # Fix termini that could otherwise be falsely classified by Fuzzy String Matching
                                                                          "Geburtsmonat" = NA),
                                                                 DiagnosisICD = c("icd_lokalisation" = "Lokalisation",
@@ -116,40 +117,40 @@ dsFredaClient::ds.PrepareRawData(RawDataSetName = "P21.RawDataSet",
                                  AddIDFeature.OverwriteExistingIDFeature = FALSE,
                                  Conversion.IntoCharacter = "All",
                                  Conversion.DateIntoPOSIXct = list(.All = c("%Y%m%d%H%M", "%Y%m%d", "%Y-%m-%d")),
-                                 CurateFeatureNames = TRUE)
+                                 RefineFeatureNames = TRUE)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Check RDS tables for existence and completeness
+# Check SDS tables for existence and completeness
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-RDSTableCheck <- ds.GetDataSetCheck(DataSetName = "P21.RawDataSet",
-                                    Module = "P21",
-                                    Stage = "Raw")
-
-
-#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Optionally: Draw random sample from Raw Data Set on servers
-#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-ds.P21.DrawSample(RawDataSetName = "P21.RawDataSet",
-                  SampleSize = 5000,
-                  SampleName = "P21.RawDataSet")
+P21.SDSTableCheck <- ds.GetDataSetCheck(DataSetName = "P21.SourceDataSet",
+                                        Module = "P21",
+                                        Stage = "Source")
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Transform Raw Data Set (RDS) into Curated Data Set (CDS)
+# Optionally: Draw random sample from Source Data Set on servers
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-# Transform Raw Data Set (RDS) into Curated Data Set (CDS) (using default settings)
-dsFredaClient::ds.CurateData(RawDataSetName = "P21.RawDataSet",
+# ds.P21.DrawSample(SourceDataSetName = "P21.SourceDataSet",
+#                   SampleSize = 5000,
+#                   SampleName = "P21.SourceDataSet")
+
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Transform Source Data Set (SDS) into Refined Data Set (RDS)
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+# Transform Source Data Set (SDS) into Refined Data Set (RDS) (using default settings)
+dsFredaClient::ds.RefineData(SourceDataSetName = "P21.SourceDataSet",
                              Module = "P21")
 
-CDSTableCheck <- ds.GetDataSetCheck(DataSetName = "P21.CuratedDataSet",
-                                    Modul = "P21",
-                                    Stage = "Curated")
+P21.RDSTableCheck <- ds.GetDataSetCheck(DataSetName = "P21.RefinedDataSet",
+                                        Modul = "P21",
+                                        Stage = "Refined")
 
-FredaGUI::Widget.CurationReport(Module = "P21")
+FredaGUI::Widget.RefinementReport(Module = "P21")
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Further Processing of P21 data
@@ -160,14 +161,14 @@ FredaGUI::Widget.CurationReport(Module = "P21")
 DSI::datashield.assign(conns = CCPConnections,
                        symbol = "CCP.P21.Link",
                        value = call("P21.LinkToCCPDS",
-                                     P21CDSName.S = "P21.CuratedDataSet",
-                                     CCPADSName.S = "CCP.AugmentedDataSet",
+                                     P21RDSName.S = "P21.RefinedDataSet",
+                                     CCPEDSName.S = "CCP.EnrichedDataSet",
                                      Tolerance.DischargeToDiagnosis.S = 30,
                                      Tolerance.DiagnosisToAdmission.S = 30))
 
 
 # Create data.frame on servers containing info on (Co)morbidity Assessment
-ds.P21.AssessComorbidity(DiagnosisData = "P21.CDS.DiagnosisICD",
+ds.P21.AssessComorbidity(DiagnosisData = "P21.RDS.DiagnosisICD",
                          DiagnosticCodeFeature = "ICD10Code",
                          IDFeature = "CaseID",
                          Arg.map = "elixhauser_icd10_quan",
@@ -176,9 +177,9 @@ ds.P21.AssessComorbidity(DiagnosisData = "P21.CDS.DiagnosisICD",
                          #IgnoredCategories = c("canc", "metacanc"))
 
 
-# Attach 'PatientID' from 'P21.CDS.Case' to 'P21.Comorbidity'
+# Attach 'PatientID' from 'P21.RDS.Case' to 'P21.Comorbidity'
 ds.JoinTables(TableNameA = "P21.Comorbidity",
-              TableNameB = "P21.CDS.Case",
+              TableNameB = "P21.RDS.Case",
               ByStatement = "CaseID",
               OutputName = "P21.Comorbidity")
 
@@ -188,26 +189,26 @@ ds.JoinTables(TableNameA = "CCP.P21.Link",
               ByStatement = "PatientID, ReferenceP21CaseID == CaseID",
               OutputName = "CCP.Comorbidity")
 
-# Add comorbidity assessment to 'CCP.ADS.Diagnosis'
-ds.JoinTables(TableNameA = "CCP.ADS.Diagnosis",
+# Add comorbidity assessment to 'CCP.EDS.Diagnosis'
+ds.JoinTables(TableNameA = "CCP.EDS.Diagnosis",
               TableNameB = "CCP.Comorbidity",
               ByStatement = "PatientID, DiagnosisID",
-              OutputName = "CCP.ADS.Diagnosis")
+              OutputName = "CCP.EDS.Diagnosis")
 
 
 
 
-ds.GetSampleStatistics(TableName = "CCP.ADS.Diagnosis",
+ds.GetSampleStatistics(TableName = "CCP.EDS.Diagnosis",
                        FeatureName = "ComorbidityScore")
 
 
 FredaGUI::Widget.ServerExplorer()
 
-# Run ds.AugmentData
-# ds.P21.AugmentData(CuratedDataSetName = "P21.CuratedDataSet",
-#                    OutputName = "P21.AugmentationOutput")
+# Run ds.EnrichData
+# ds.P21.EnrichData(RefinedDataSetName = "P21.RefinedDataSet",
+#                    OutputName = "P21.EnrichmentOutput")
 #
-# ADSTableCheck <- ds.GetDataSetCheck(DataSetName = "AugmentedDataSet")
+# EDSTableCheck <- ds.GetDataSetCheck(DataSetName = "EnrichedDataSet")
 
 
 
@@ -225,7 +226,7 @@ ServerWorkspaceInfo <- GetServerWorkspaceInfo(DSConnections = CCPConnectionsW)
 View(ServerWorkspaceInfo$Overview)
 
 # Detailed meta data of a particular object (also part of ServerWorkspaceInfo)
-ObjectMetaData <- ds.GetObjectMetaData(ObjectName = "CDS_Patient")
+ObjectMetaData <- ds.GetObjectMetaData(ObjectName = "RDS_Patient")
 
 # Explore Object meta data: Structural overview
 View(ObjectMetaData$ServerA$Structure)
@@ -235,27 +236,27 @@ ObjectMetaData$FirstEligible$DataTypes["PatientID"]
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Process ADS tables
+# Process EDS tables
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
 # dsTidyverse
-# ds.filter(df.name = "ADS_Patient",
+# ds.filter(df.name = "EDS_Patient",
 #           tidy_expr = list(CountDiagnoses == 1),
-#           newobj = "ADS_Patient_OneDiagnosis")
+#           newobj = "EDS_Patient_OneDiagnosis")
 #
 #
-# ds.filter(df.name = "ADS_Patient",
+# ds.filter(df.name = "EDS_Patient",
 #           tidy_expr = list(Gender == "Female"),
-#           newobj = "ADS_Patient_OneDiagnosis")
+#           newobj = "EDS_Patient_OneDiagnosis")
 
 
 
 
 
 
-Messages <- ds.JoinTables(TableNameA = "ADS_Patient_OneDiagnosis",
-                          TableNameB = "ADS_Diagnosis",
+Messages <- ds.JoinTables(TableNameA = "EDS_Patient_OneDiagnosis",
+                          TableNameB = "EDS_Diagnosis",
                           ByStatement = "PatientID",
                           OutputName = "AnalysisDataSet")
 
@@ -265,12 +266,13 @@ Messages <- ds.JoinTables(TableNameA = "ADS_Patient_OneDiagnosis",
 # Data Exploration
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-CohortDescription <- ds.GetCohortDescription(DataSetName = "AugmentedDataSet",
-                                             CCPDataSetType = "ADS")
+CohortDescription <- dsCCPhosClient::ds.CCP.GetCohortDescription(DataSetName = "CCP.EnrichedDataSet",
+                                                                 Stage = "Enriched")
+
 
 
 # Transform data into display-friendly time series tables using auxiliary function 'DisplayTimeSeries()'
-PatientCount_TimeSeries <- DisplayTimeSeries(TimeSeriesData = CohortDescription$CohortSize_OverTime,
+PatientCount.TimeSeries <- DisplayTimeSeries(TimeSeriesData = CohortDescription$CohortSize.OverTime,
                                              TimePointFeature = "DiagnosisYear",
                                              ValueFeature = "PatientCount",
                                              GroupingFeature = "Server",
@@ -283,9 +285,9 @@ Plot <- CohortDescription$CohortSize_OverTime %>%
                            GroupingFeature = Server)
 
 
-Plot <- CohortDescription$GenderDistribution %>%
+Plot <- CohortDescription$SexDistribution %>%
             filter(Server != "All") %>%
-            MakeColumnPlot(XFeature = Gender,
+            MakeColumnPlot(XFeature = Sex,
                            YFeature = N,
                            GroupingFeature = Server)
 
@@ -302,11 +304,11 @@ Plot <- CohortDescription$AgeDistribution %>%
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
-Test <- ds.GetCrossTab(TableName = "ADS.Patient",
+Test <- ds.GetCrossTab(TableName = "EDS.Patient",
                        FeatureNames = c("Sex", "LastVitalStatus", "CountDiagnoses"),
                        RemoveNA = TRUE)
 
-ds.MutateTable(TableName = "ADS_Diagnosis",
+ds.MutateTable(TableName = "EDS_Diagnosis",
                MutateExpression = "UICCStageClassification = case_when(str_starts(TNM_T, '3') ~ 'III', .default = '<NA>')",
                OutputName = "TestUICC")
 
@@ -345,7 +347,7 @@ Test <- ds.GetFeatureInfo(TableName = "AnalysisDataSet",
 Test <- ds.GetSampleStatistics(TableName = "AnalysisDataSet",
                                MetricFeatureName = "PatientAgeAtDiagnosis")
 
-Test <- ds.GetFrequencyTable(TableName = "ADS_Diagnosis",
+Test <- ds.GetFrequencyTable(TableName = "EDS_Diagnosis",
                              FeatureName = "TNM_T",
                              MaxNumberCategories = 20)
 
@@ -387,19 +389,19 @@ Test <- ExploreFeature(TableName = "AnalysisDataSet",
 
 
 
-ds.GetObjectMetaData(ObjectName = "AugmentationOutput")
+ds.GetObjectMetaData(ObjectName = "EnrichmentOutput")
 
 
-ds.mean(x = "ADS_Patients$PatientAgeAtDiagnosis",
+ds.mean(x = "EDS_Patients$PatientAgeAtDiagnosis",
         datasources = CCPConnections)
 
 
-MetaData_ADS_Patients <- ds.GetObjectMetaData(ObjectName = "ADS_Patients")
+MetaData_EDS_Patients <- ds.GetObjectMetaData(ObjectName = "EDS_Patients")
 
-View(MetaData_ADS_Patients$ServerA$ContentOverview)
+View(MetaData_EDS_Patients$ServerA$ContentOverview)
 
 
-SampleStatistics <- ds.GetSampleStatistics(TableName = "ADS_Patients",
+SampleStatistics <- ds.GetSampleStatistics(TableName = "EDS_Patients",
                                            MetricFeatureName = "PatientAgeAtDiagnosis")
 
 
@@ -413,8 +415,8 @@ TestPlot <- MakeBoxPlot(SampleStatistics = SampleStatistics,
 TestPlot
 
 
-# dsSurvivalClient::ds.Surv(time = "ADS_Patients$TimeFollowUp",
-#                           event = "ADS_Patients$IsDocumentedDeceased",
+# dsSurvivalClient::ds.Surv(time = "EDS_Patients$TimeFollowUp",
+#                           event = "EDS_Patients$IsDocumentedDeceased",
 #                           objectname = "TestSurv",
 #                           datasources = CCPConnections)
 #

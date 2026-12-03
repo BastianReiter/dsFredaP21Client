@@ -5,16 +5,16 @@
 \title{ds.P21.GetCohortDescription}
 \usage{
 ds.P21.GetCohortDescription(
-  DataSetName = "P21.AugmentedDataSet",
-  Stage = "Augmented",
+  DataSetName = "P21.EnrichedDataSet",
+  Stage = "Enriched",
   DSConnections = NULL,
   DS.async = dsFredaClient::Set.DSSettings$DS.async
 )
 }
 \arguments{
-\item{DataSetName}{\code{string} - Name of Data Set object (list) on server, usually "RawDataSet", "CuratedDataSet" or "AugmentedDataSet" - Default: "AugmentedDataSet"}
+\item{DataSetName}{\code{string} - Name of Data Set object (list) on server, usually "SourceDataSet", "RefinedDataSet" or "EnrichedDataSet" - Default: "EnrichedDataSet"}
 
-\item{Stage}{\code{string} - Indicating the transformation stage of the described data set, one of "Raw" / "Curated" / "Augmented" - Default: "Augmented"}
+\item{Stage}{\code{string} - Indicating the transformation stage of the described data set, one of "Source" / "Refined" / "Enriched" - Default: "Enriched"}
 
 \item{DSConnections}{\code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.}
 

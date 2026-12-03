@@ -7,8 +7,8 @@
 P21.CheckServerRequirements(
   ServerSpecifications = NULL,
   RequiredPackages = c("dsBase", "dsFredaP21", "dsTidyverse"),
-  RequiredFunctions = c(assign = "P21.AugmentDataDS", assign = "P21.CurateDataDS", assign
-    = "P21.DrawSampleDS", assign = "P21.PrepareRawDataSetDS"),
+  RequiredFunctions = c(assign = "P21.EnrichDataDS", assign = "P21.RefineDataDS", assign
+    = "P21.DrawSampleDS", assign = "P21.PrepareSourceDataSetDS"),
   DSConnections = NULL
 )
 }
