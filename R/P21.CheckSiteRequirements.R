@@ -1,10 +1,10 @@
 
-#' P21.CheckServerRequirements
+#' P21.CheckSiteRequirements
 #'
 #' `r lifecycle::badge("stable")` \cr\cr
-#' Check if technical requirements are met on every participating server.
+#' Check if technical requirements are met on every participating site's server.
 #'
-#' @param ServerSpecifications \code{data.frame} - Same \code{data.frame} used for login. Used here only for acquisition of server-specific project names (in case they are differing). - Default: \code{NULL} for virtual project
+#' @param SiteSpecifications \code{data.frame} - Same \code{data.frame} used for login. Used here only for acquisition of Site-specific project names (in case they are differing). - Default: \code{NULL} for virtual project
 #' @param RequiredPackages A \code{character vector} naming required packages
 #' @param RequiredFunctions A named \code{character vector} containing names of required functions. Their type ('aggregate' or 'assign') is defined by the correspondent element names.
 #' @param DSConnections \code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.
@@ -15,7 +15,7 @@
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-P21.CheckServerRequirements <- function(ServerSpecifications = NULL,
+P21.CheckSiteRequirements <- function(SiteSpecifications = NULL,
                                         RequiredPackages = c("dsBase",
                                                              "dsFredaP21",
                                                              "dsTidyverse"),
@@ -48,26 +48,26 @@ P21.CheckServerRequirements <- function(ServerSpecifications = NULL,
   Messages$FunctionAvailability <- c(Topic = "Function availability")
   Messages$TableAvailability <- c(Topic = "Opal DB table availability")
 
-  # Get server names (sorted alphabetically)
-  ServerNames <- sort(names(DSConnections))
+  # Get Site names (sorted alphabetically)
+  SiteNames <- sort(names(DSConnections))
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Package availability on servers
+# Package availability on sites' servers
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
   # Get info about installed server packages
   PackageAvailability <- as_tibble(DSI::datashield.pkg_status(conns = DSConnections)$package_status,
                                    rownames = "PackageName")
 
-  # Check if defined set of packages is available on all servers
+  # Check if defined set of packages is available on all sites' servers
   RequiredPackageAvailability <- tibble(PackageName = RequiredPackages) %>%
                                       left_join(PackageAvailability, by = join_by(PackageName)) %>%
                                       rowwise() %>%
-                                      mutate(across(all_of(ServerNames), ~ ifelse(is.na(.), FALSE, .)),      # Replace NA values with FALSE. NAs are introduced when a required package is not listed in 'PackageAvailability'.
-                                             IsAvailableEverywhere = all(c_across(all_of(ServerNames)) == TRUE),
+                                      mutate(across(all_of(SiteNames), ~ ifelse(is.na(.), FALSE, .)),      # Replace NA values with FALSE. NAs are introduced when a required package is not listed in 'PackageAvailability'.
+                                             IsAvailableEverywhere = all(c_across(all_of(SiteNames)) == TRUE),
                                              NotAvailableAt = ifelse(IsAvailableEverywhere == FALSE,
-                                                                     paste0(ServerNames[c_across(all_of(ServerNames)) == FALSE], collapse = ", "),
+                                                                     paste0(SiteNames[c_across(all_of(SiteNames)) == FALSE], collapse = ", "),
                                                                      NA)) %>%
                                       ungroup()
 
@@ -80,7 +80,7 @@ P21.CheckServerRequirements <- function(ServerSpecifications = NULL,
       Message <- if_else(Row$IsAvailableEverywhere == TRUE,
                          MakeFunctionMessage(Text = paste0("Function '",
                                                            Row$PackageName,
-                                                           "' is available on all servers!"),
+                                                           "' is available at all sites!"),
                                              IsClassSuccess = TRUE),
                          MakeFunctionMessage(Text = paste0("Package '",
                                                            Row$PackageName,
@@ -97,11 +97,11 @@ P21.CheckServerRequirements <- function(ServerSpecifications = NULL,
                                       select(-IsAvailableEverywhere,
                                              -NotAvailableAt) %>%
                                       pivot_longer(!PackageName,
-                                                   names_to = "ServerName",
+                                                   names_to = "SiteName",
                                                    values_to = "IsAvailable") %>%
                                       pivot_wider(names_from = PackageName,
                                                   values_from = IsAvailable) %>%
-                                      mutate(CheckPackageAvailability = case_when(if_all(-ServerName, ~ .x == TRUE) ~ "green",
+                                      mutate(CheckPackageAvailability = case_when(if_all(-SiteName, ~ .x == TRUE) ~ "green",
                                                                                   TRUE ~ "red"))
 
 
@@ -110,7 +110,7 @@ P21.CheckServerRequirements <- function(ServerSpecifications = NULL,
 # Available version of dsFredaP21
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-  # Get version number of dsFredaP21 on all servers and check for equality
+  # Get version number of dsFredaP21 on all sites' servers and check for equality
   VersionOfdsFredaP21 <- as_tibble(DSI::datashield.pkg_status(conns = DSConnections)$version_status,
                                    rownames = "PackageName") %>%
                             filter(PackageName == "dsFredaP21") %>%
@@ -124,12 +124,12 @@ P21.CheckServerRequirements <- function(ServerSpecifications = NULL,
 
       if (IsEqualEverywhere == TRUE)
       {
-          MessageOverall <- MakeFunctionMessage(Text = paste0("Version of dsFredaP21 is equal on all servers (Ver. ", VersionOfdsFredaP21[1, 1], ")!"),
+          MessageOverall <- MakeFunctionMessage(Text = paste0("Version of dsFredaP21 is equal at all sites (Ver. ", VersionOfdsFredaP21[1, 1], ")!"),
                                                 IsClassSuccess = TRUE)
       }
       else
       {
-          MessagesOverall <- MakeFunctionMessage(Text = paste0("Version of dsFredaP21 varies between servers!"),
+          MessagesOverall <- MakeFunctionMessage(Text = paste0("Version of dsFredaP21 varies between sites!"),
                                                  IsClassWarning = TRUE)
 
           for (i in 1:ncol(VersionOfdsFredaP21))
@@ -148,7 +148,7 @@ P21.CheckServerRequirements <- function(ServerSpecifications = NULL,
   # Transform / Transpose data frame into more handy return object
   VersionOfdsFredaP21 <- VersionOfdsFredaP21 %>%
                             pivot_longer(everything(),
-                                         names_to = "ServerName",
+                                         names_to = "SiteName",
                                          values_to = "dsFredaP21Version")
 
 
@@ -160,7 +160,7 @@ P21.CheckServerRequirements <- function(ServerSpecifications = NULL,
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Function availability on servers
+# Function availability on sites' servers
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
   # Get coherent data frame of general function availability on all servers
@@ -176,10 +176,10 @@ P21.CheckServerRequirements <- function(ServerSpecifications = NULL,
                                              FunctionType = names(RequiredFunctions)) %>%
                                       left_join(FunctionAvailability, by = join_by(FunctionName == name, FunctionType == type)) %>%
                                       rowwise() %>%
-                                      mutate(across(all_of(ServerNames), ~ ifelse(is.na(.), FALSE, .)),      # Replace NA values with FALSE. NAs are introduced when a required function is not listed in 'FunctionAvailability'.
-                                             IsAvailableEverywhere = all(c_across(all_of(ServerNames)) == TRUE),
+                                      mutate(across(all_of(SiteNames), ~ ifelse(is.na(.), FALSE, .)),      # Replace NA values with FALSE. NAs are introduced when a required function is not listed in 'FunctionAvailability'.
+                                             IsAvailableEverywhere = all(c_across(all_of(SiteNames)) == TRUE),
                                              NotAvailableAt = ifelse(IsAvailableEverywhere == FALSE,
-                                                                     paste0(ServerNames[c_across(all_of(ServerNames)) == FALSE], collapse = ", "),
+                                                                     paste0(SiteNames[c_across(all_of(SiteNames)) == FALSE], collapse = ", "),
                                                                      NA)) %>%
                                       ungroup()
 
@@ -192,7 +192,7 @@ P21.CheckServerRequirements <- function(ServerSpecifications = NULL,
       Message <- if_else(Row$IsAvailableEverywhere == TRUE,
                          MakeFunctionMessage(Text = paste0("Function '",
                                                            Row$FunctionName,
-                                                           "' is available on all servers!"),
+                                                           "' is available at all sites!"),
                                              IsClassSuccess = TRUE),
                          MakeFunctionMessage(Text = paste0("Function '",
                                                            Row$FunctionName,
@@ -210,11 +210,11 @@ P21.CheckServerRequirements <- function(ServerSpecifications = NULL,
                                              -IsAvailableEverywhere,
                                              -NotAvailableAt) %>%
                                       pivot_longer(!FunctionName,
-                                                   names_to = "ServerName",
+                                                   names_to = "SiteName",
                                                    values_to = "IsAvailable") %>%
                                       pivot_wider(names_from = FunctionName,
                                                   values_from = IsAvailable) %>%
-                                      mutate(CheckFunctionAvailability = case_when(if_all(-ServerName, ~ .x == TRUE) ~ "green",
+                                      mutate(CheckFunctionAvailability = case_when(if_all(-SiteName, ~ .x == TRUE) ~ "green",
                                                                                    TRUE ~ "red"))
 
 

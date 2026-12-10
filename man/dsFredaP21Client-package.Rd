@@ -6,7 +6,7 @@
 \alias{dsFredaP21Client-package}
 \title{dsFredaP21Client: Enabling Data Science with P21 data}
 \description{
-Client-side DataSHIELD R package to enable Data Science P21 data
+Client-side DataSHIELD R package to enable Data Science with P21 data
 }
 \seealso{
 Useful links:

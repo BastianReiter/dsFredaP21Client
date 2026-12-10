@@ -2,11 +2,11 @@
 #' ds.P21.GetCohortDescription
 #'
 #' `r lifecycle::badge("stable")` \cr\cr
-#' Obtain Server-specific and aggregated descriptive characteristics about the patient cohort to be analyzed.
+#' Obtain Site-specific and aggregated descriptive characteristics about the patient cohort to be analyzed.
 #'
 #' Linked to server-side \code{AGGREGATE} function \code{GetCohortDescriptionDS()}.
 #'
-#' @param DataSetName \code{string} - Name of Data Set object (list) on server, usually "SourceDataSet", "RefinedDataSet" or "EnrichedDataSet" - Default: "EnrichedDataSet"
+#' @param DataSetName \code{string} - Name of Data Set object (list) on sites' servers, usually "SourceDataSet", "RefinedDataSet" or "EnrichedDataSet" - Default: "EnrichedDataSet"
 #' @param Stage \code{string} - Indicating the transformation stage of the described data set, one of "Source" / "Refined" / "Enriched" - Default: "Enriched"
 #' @param DSConnections \code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.
 #' @param DS.async \code{logical} - Value of argument 'async' in \code{DSI::datashield.assign()} / \code{DSI::datashield.aggregate()} - Default: \code{dsFredaClient::Set.DSSettings$DS.async}
@@ -45,18 +45,18 @@ ds.P21.GetCohortDescription <- function(DataSetName = "P21.EnrichedDataSet",
 
 
 #-------------------------------------------------------------------------------
-# Server returns
+# Site returns
 #-------------------------------------------------------------------------------
 
-  # ServerReturns: Obtain descriptive data for each server calling dsCCPhos::GetCohortDescriptionDS()
-  ServerReturns <- DSI::datashield.aggregate(conns = DSConnections,
+  # SiteReturns: Obtain descriptive data for each Site calling dsCCPhos::GetCohortDescriptionDS()
+  SiteReturns <- DSI::datashield.aggregate(conns = DSConnections,
                                              expr = call("P21.GetCohortDescriptionDS",
                                                          DataSetName.S = DataSetName,
                                                          Stage.S = Stage),
                                              async = DS.async)
 
   # Transpose list (turning 'inside-out') for easier processing
-  ServerReturns <- ServerReturns %>% list_transpose(simplify = FALSE)
+  SiteReturns <- SiteReturns %>% list_transpose(simplify = FALSE)
 
 
 #-------------------------------------------------------------------------------
@@ -65,52 +65,52 @@ ds.P21.GetCohortDescription <- function(DataSetName = "P21.EnrichedDataSet",
 
 # Cohort Size Summary (Cumulated Patient and Diagnosis Count)
 #-------------------------------------------------------------------------------
-  CohortSize.Servers <- ServerReturns$CohortSize %>%
-                            list_rbind(names_to = "Server")
+  CohortSize.Sites <- SiteReturns$CohortSize %>%
+                            list_rbind(names_to = "Site")
 
-  CohortSize.All <- CohortSize.Servers %>%
+  CohortSize.All <- CohortSize.Sites %>%
                         summarize(PatientCount = sum(PatientCount),
                                   DiagnosisCount = sum(DiagnosisCount)) %>%
-                        mutate(Server = "All",
+                        mutate(Site = "All",
                                DiagnosesPerPatient = DiagnosisCount / PatientCount)
 
-  CohortSize <- CohortSize_Servers %>%
-                    bind_rows(CohortSize_All)
+  CohortSize <- CohortSize.Sites %>%
+                    bind_rows(CohortSize.All)
 
 
 # Cohort Size Time Series
 #-------------------------------------------------------------------------------
 
-  # Create coherent data.frame with Server-specific data
-  CohortSize.OverTime.Servers <- ServerReturns$CohortSize.OverTime %>%
-                                    list_rbind(names_to = "Server")
+  # Create coherent data.frame with Site-specific data
+  CohortSize.OverTime.Sites <- SiteReturns$CohortSize.OverTime %>%
+                                    list_rbind(names_to = "Site")
 
   # Get cumulated values
-  CohortSize.OverTime.All <- CohortSize.OverTime.Servers %>%
+  CohortSize.OverTime.All <- CohortSize.OverTime.Sites %>%
                                   group_by(DiagnosisYear) %>%
                                       summarize(across(c(PatientCount, DiagnosisCount), ~ sum(.x, na.rm = TRUE))) %>%
                                   ungroup() %>%
                                   mutate(DiagnosesPerPatient = DiagnosisCount / PatientCount,
-                                         Server = "All")
+                                         Site = "All")
 
-  # # Get time-point-specific median values across Servers
-  # CohortSize.OverTime.Mean <- CohortSize.OverTime.Servers %>%
+  # # Get time-point-specific median values across Sites
+  # CohortSize.OverTime.Mean <- CohortSize.OverTime.Sites %>%
   #                                   group_by(DiagnosisYear) %>%
   #                                       summarize(across(c(PatientCount, DiagnosisCount), ~ mean(.x, na.rm = TRUE))) %>%
   #                                   ungroup() %>%
   #                                   mutate(DiagnosesPerPatient = DiagnosisCount / PatientCount,
-  #                                          Server = "Mean")
+  #                                          Site = "Mean")
   #
-  # # Get time-point-specific median values across Servers
-  # CohortSize.OverTime.Median <- CohortSize.OverTime.Servers %>%
+  # # Get time-point-specific median values across Sites
+  # CohortSize.OverTime.Median <- CohortSize.OverTime.Sites %>%
   #                                   group_by(DiagnosisYear) %>%
   #                                       summarize(across(c(PatientCount, DiagnosisCount), ~ round(median(.x, na.rm = TRUE)))) %>%
   #                                   ungroup() %>%
   #                                   mutate(DiagnosesPerPatient = DiagnosisCount / PatientCount,
-  #                                          Server = "Median")
+  #                                          Site = "Median")
 
-  # Row-bind Server-specific and cumulated data
-  CohortSize.OverTime <- CohortSize.OverTime.Servers %>%
+  # Row-bind Site-specific and cumulated data
+  CohortSize.OverTime <- CohortSize.OverTime.Sites %>%
                               bind_rows(CohortSize.OverTime.All)
                               # bind_rows(CohortSize.OverTime.Mean) %>%
                               # bind_rows(CohortSize.OverTime.Median)
@@ -120,17 +120,17 @@ ds.P21.GetCohortDescription <- function(DataSetName = "P21.EnrichedDataSet",
 # Age
 #-------------------------------------------------------------------------------
 
-  AgeDistribution.Servers <- ServerReturns$Age %>%
-                                list_rbind(names_to = "Server")
+  AgeDistribution.Sites <- SiteReturns$Age %>%
+                                list_rbind(names_to = "Site")
 
-  AgeDistribution.All <- AgeDistribution.Servers %>%
+  AgeDistribution.All <- AgeDistribution.Sites %>%
                               group_by(AgeGroup) %>%
                                   summarize(N = sum(N)) %>%
                               ungroup() %>%
-                              mutate(Server = "All",
+                              mutate(Site = "All",
                                      Proportion = N / sum(N))
 
-  AgeDistribution <- AgeDistribution.Servers %>%
+  AgeDistribution <- AgeDistribution.Sites %>%
                           bind_rows(AgeDistribution_All)
 
 
@@ -138,17 +138,17 @@ ds.P21.GetCohortDescription <- function(DataSetName = "P21.EnrichedDataSet",
 # Sex
 #-------------------------------------------------------------------------------
 
-  SexDistribution.Servers <- ServerReturns$Sex %>%
-                                  list_rbind(names_to = "Server")
+  SexDistribution.Sites <- SiteReturns$Sex %>%
+                                  list_rbind(names_to = "Site")
 
-  SexDistribution.All <- SexDistribution.Servers %>%
+  SexDistribution.All <- SexDistribution.Sites %>%
                               group_by(Sex) %>%
                                   summarize(N = sum(N)) %>%
                               ungroup() %>%
-                              mutate(Server = "All",
+                              mutate(Site = "All",
                                      Proportion = N / sum(N))
 
-  SexDistribution <- SexDistribution.Servers %>%
+  SexDistribution <- SexDistribution.Sites %>%
                           bind_rows(SexDistribution_All)
 
 

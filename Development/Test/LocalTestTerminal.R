@@ -49,7 +49,7 @@ options(datashield.errors.print = TRUE)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Establish Connections to virtual servers using dsCCPhosClient::ConnectToVirtualCCP()
+# Establish Connections to virtual Sites using dsCCPhosClient::ConnectToVirtualCCP()
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #TestData <- readRDS("../dsCCPhos/Development/Data/RealData/CCPRealData_Frankfurt.rds")
@@ -58,25 +58,25 @@ TestData <- readRDS("../Data/CCP/CCPTestData2026.rds")
 # Definition of resources pointing to csv-files containing P21 data
 Resource.FAB.csv <- resourcer::newResource(name = "Resource.FAB.csv",
                                            #url = "file://./Development/Test/DummyData.csv",
-                                           url = "file://localhost/C:/Users/Basti/ARBEIT Lokal/Data/P21/FAB.csv",
+                                           url = "file://localhost/C:/ARBEIT Lokal/Data/P21/FAB.csv",
                                            format = "csv")
 Resource.Fall.csv <- resourcer::newResource(name = "Resource.Fall.csv",
                                            #url = "file://./Development/Test/DummyData.csv",
-                                           url = "file://localhost/C:/Users/Basti/ARBEIT Lokal/Data/P21/Fall.csv",
+                                           url = "file://localhost/C:/ARBEIT Lokal/Data/P21/Fall.csv",
                                            format = "csv")
 Resource.ICD.csv <- resourcer::newResource(name = "Resource.ICD.csv",
                                            #url = "file://./Development/Test/DummyData.csv",
-                                           url = "file://localhost/C:/Users/Basti/ARBEIT Lokal/Data/P21/ICD.csv",
+                                           url = "file://localhost/C:/ARBEIT Lokal/Data/P21/ICD.csv",
                                            format = "csv")
 Resource.OPS.csv <- resourcer::newResource(name = "Resource.OPS.csv",
                                            #url = "file://./Development/Test/DummyData.csv",
-                                           url = "file://localhost/C:/Users/Basti/ARBEIT Lokal/Data/P21/OPS.csv",
+                                           url = "file://localhost/C:/ARBEIT Lokal/Data/P21/OPS.csv",
                                            format = "csv")
 
 
 CCPConnections <- dsCCPhosClient::ConnectToVirtualCCP(CCPData = TestData,
-                                                      NumberOfServers = 3,
-                                                      NumberOfPatientsPerServer = 1000,
+                                                      NumberOfSites = 3,
+                                                      NumberOfPatientsPerSite = 1000,
                                                       AddedDsPackages = c("dsTidyverse",
                                                                           "dsFredaP21"),
                                                       Resources = list(FAB = Resource.FAB.csv,
@@ -88,36 +88,37 @@ CCPProcessing <- dsCCPhosClient::CCP.PreprocessingQuickRun(MetaDataKey = "26e007
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Check server requirements using dsCCPhosClient::CheckServerRequirements()
+# Check Site requirements using dsCCPhosClient::CheckSiteRequirements()
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#dsCCPhosClient::CheckServerRequirements()
+#dsCCPhosClient::CheckSiteRequirements()
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Load P21 Source Data Set (SDS) from resources to R sessions on servers
+# Load P21 Source Data Set (SDS) from resources to R sessions on sites' servers
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-P21.LoadSourceDataSet(ServerSpecifications = NULL)
+P21.LoadSourceDataSet(SiteSpecifications = NULL)
 
 
 dsFredaClient::ds.PrepareSourceData(SourceDataSetName = "P21.SourceDataSet",
-                                 Module = "P21",
-                                 SDSTableNames = dsFredaP21Client::Meta.Tables$TableName.Refined,
-                                 FeatureNames.Dictionary = list(Case = c("Aufnahmegrund" = NA,      # Fix termini that could otherwise be falsely classified by Fuzzy String Matching
-                                                                         "Geburtsmonat" = NA),
-                                                                DiagnosisICD = c("icd_lokalisation" = "Lokalisation",
-                                                                                 "diagnosensicherheit" = NA),
-                                                                Department = c(FAB = "Fachabteilung")),
-                                 FeatureNames.FuzzyStringMatching.Run = TRUE,
-                                 FeatureNames.FuzzyStringMatching.PreferredMethod = "jw",
-                                 FeatureNames.FuzzyStringMatching.Tolerance = 0.2,
-                                 AddIDFeature.Do = TRUE,
-                                 AddIDFeature.IDFeatureName = "ID",
-                                 AddIDFeature.OverwriteExistingIDFeature = FALSE,
-                                 Conversion.IntoCharacter = "All",
-                                 Conversion.DateIntoPOSIXct = list(.All = c("%Y%m%d%H%M", "%Y%m%d", "%Y-%m-%d")),
-                                 RefineFeatureNames = TRUE)
+                                    FREDAModulePointer = "dsFredaP21::FREDAModule.P21",
+                                    SDSTableNames = dsFredaP21Client::FREDAModule.P21$MetaData$Tables$TableName.Refined,
+                                    FeatureNames.Dictionary = list(Case = c("Aufnahmegrund" = NA,      # Fix termini that could otherwise be falsely classified by Fuzzy String Matching
+                                                                            "Geburtsmonat" = NA),
+                                                                   DiagnosisICD = c("icd_lokalisation" = "Lokalisation",
+                                                                                    "diagnosensicherheit" = NA),
+                                                                   Department = c(FAB = "Fachabteilung")),
+                                    FeatureNames.FuzzyStringMatching.Run = TRUE,
+                                    FeatureNames.FuzzyStringMatching.PreferredMethod = "jw",
+                                    FeatureNames.FuzzyStringMatching.Tolerance = 0.2,
+                                    AddIDFeature.Do = TRUE,
+                                    AddIDFeature.IDFeatureName = "ID",
+                                    AddIDFeature.OverwriteExistingIDFeature = FALSE,
+                                    Conversion.IntoCharacter = "All",
+                                    Conversion.IntoDate = list(.All = c("%Y%m%d", "%Y-%m-%d", "%Y%m%d%H%M")),
+                                    Conversion.IntoPOSIXct = list(.All = c("%Y%m%d%H%M")),
+                                    RecodeFeatureNames = TRUE)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -125,12 +126,13 @@ dsFredaClient::ds.PrepareSourceData(SourceDataSetName = "P21.SourceDataSet",
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 P21.SDSTableCheck <- ds.GetDataSetCheck(DataSetName = "P21.SourceDataSet",
-                                        Module = "P21",
+                                        FREDAModulePointer = "dsFredaP21::FREDAModule.P21",
                                         Stage = "Source")
 
+dsFredaGUI::ds.Widget.DataSetCheck(SDSCheckData = P21.SDSTableCheck)
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Optionally: Draw random sample from Source Data Set on servers
+# Optionally: Draw random sample from Source Data Set on sites' servers
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 # ds.P21.DrawSample(SourceDataSetName = "P21.SourceDataSet",
@@ -144,20 +146,20 @@ P21.SDSTableCheck <- ds.GetDataSetCheck(DataSetName = "P21.SourceDataSet",
 
 # Transform Source Data Set (SDS) into Refined Data Set (RDS) (using default settings)
 dsFredaClient::ds.RefineData(SourceDataSetName = "P21.SourceDataSet",
-                             Module = "P21")
+                             FREDAModulePointer = "dsFredaP21::FREDAModule.P21")
 
 P21.RDSTableCheck <- ds.GetDataSetCheck(DataSetName = "P21.RefinedDataSet",
-                                        Modul = "P21",
+                                        FREDAModulePointer = "dsFredaP21::FREDAModule.P21",
                                         Stage = "Refined")
 
-FredaGUI::Widget.RefinementReport(Module = "P21")
+dsFredaGUI::ds.Widget.RefinementReport(FREDAModulePointer = "dsFredaP21::FREDAModule.P21")
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Further Processing of P21 data
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 # Trigger server-side ASSIGN function 'P21.LinkToCCPDS'
-# This creates a data.frame on servers that maps all CCP DiagnosisIDs to a reference P21 CaseID if possible
+# This creates a data.frame on sites' servers that maps all CCP DiagnosisIDs to a reference P21 CaseID if possible
 DSI::datashield.assign(conns = CCPConnections,
                        symbol = "CCP.P21.Link",
                        value = call("P21.LinkToCCPDS",
@@ -167,7 +169,7 @@ DSI::datashield.assign(conns = CCPConnections,
                                      Tolerance.DiagnosisToAdmission.S = 30))
 
 
-# Create data.frame on servers containing info on (Co)morbidity Assessment
+# Create data.frame on sites' servers containing info on (Co)morbidity Assessment
 ds.P21.AssessComorbidity(DiagnosisData = "P21.RDS.DiagnosisICD",
                          DiagnosticCodeFeature = "ICD10Code",
                          IDFeature = "CaseID",
@@ -202,7 +204,7 @@ ds.GetSampleStatistics(TableName = "CCP.EDS.Diagnosis",
                        FeatureName = "ComorbidityScore")
 
 
-FredaGUI::Widget.ServerExplorer()
+FredaGUI::Widget.SiteExplorer()
 
 # Run ds.EnrichData
 # ds.P21.EnrichData(RefinedDataSetName = "P21.RefinedDataSet",
@@ -214,22 +216,22 @@ FredaGUI::Widget.ServerExplorer()
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Get overview of objects in server workspaces
+# Get overview of objects in sites' workspaces
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# - Using dsCCPhosClient::GetServerWorkspaceInfo() and dsCCPhosClient::ds.GetObjectMetaData()
+# - Using dsCCPhosClient::GetSiteWorkspaceInfo() and dsCCPhosClient::ds.GetObjectMetaData()
 #-------------------------------------------------------------------------------
 
 # Collect comprehensive information about all workspace objects
-ServerWorkspaceInfo <- GetServerWorkspaceInfo(DSConnections = CCPConnectionsW)
+SiteWorkspaceInfo <- GetSiteWorkspaceInfo(DSConnections = CCPConnectionsW)
 
-# Overview of all objects in server R sessions
-View(ServerWorkspaceInfo$Overview)
+# Overview of all objects in sites' R server sessions
+View(SiteWorkspaceInfo$Overview)
 
-# Detailed meta data of a particular object (also part of ServerWorkspaceInfo)
+# Detailed meta data of a particular object (also part of SiteWorkspaceInfo)
 ObjectMetaData <- ds.GetObjectMetaData(ObjectName = "RDS_Patient")
 
 # Explore Object meta data: Structural overview
-View(ObjectMetaData$ServerA$Structure)
+View(ObjectMetaData$SiteA$Structure)
 
 # Get type of feature 'PatientID'
 ObjectMetaData$FirstEligible$DataTypes["PatientID"]
@@ -275,27 +277,27 @@ CohortDescription <- dsCCPhosClient::ds.CCP.GetCohortDescription(DataSetName = "
 PatientCount.TimeSeries <- DisplayTimeSeries(TimeSeriesData = CohortDescription$CohortSize.OverTime,
                                              TimePointFeature = "DiagnosisYear",
                                              ValueFeature = "PatientCount",
-                                             GroupingFeature = "Server",
+                                             GroupingFeature = "Site",
                                              IncludeMissingTimePoints = TRUE)
 
 Plot <- CohortDescription$CohortSize_OverTime %>%
-            filter(Server != "All") %>%
+            filter(Site != "All") %>%
             MakeColumnPlot(XFeature = DiagnosisYear,
                            YFeature = PatientCount,
-                           GroupingFeature = Server)
+                           GroupingFeature = Site)
 
 
 Plot <- CohortDescription$SexDistribution %>%
-            filter(Server != "All") %>%
+            filter(Site != "All") %>%
             MakeColumnPlot(XFeature = Sex,
                            YFeature = N,
-                           GroupingFeature = Server)
+                           GroupingFeature = Site)
 
 Plot <- CohortDescription$AgeDistribution %>%
-            filter(Server != "All") %>%
+            filter(Site != "All") %>%
             MakeColumnPlot(XFeature = AgeGroup,
                            YFeature = N,
-                           GroupingFeature = Server)
+                           GroupingFeature = Site)
 
 
 
@@ -337,7 +339,7 @@ Test <- ds.GetTTEModel(TableName = "AnalysisDataSet",
 library(ggplot2)
 library(ggsurvfit)
 
-Test$ServerC %>%
+Test$SiteC %>%
     ggsurvfit()
 
 
@@ -352,25 +354,25 @@ Test <- ds.GetFrequencyTable(TableName = "EDS_Diagnosis",
                              MaxNumberCategories = 20)
 
 RelativeFrequencies <- Test$RelativeFrequencies %>%
-                            mutate(across(-Server, ~ paste0("(", round(.x * 100, 0), "%)")))
+                            mutate(across(-Site, ~ paste0("(", round(.x * 100, 0), "%)")))
 
 TableData <- Test$AbsoluteFrequencies %>%
                   mutate(across(everything(), as.character)) %>%
                   bind_rows(RelativeFrequencies) %>%
-                  group_by(Server) %>%
+                  group_by(Site) %>%
                       summarize(across(everything(), ~ paste0(.x, collapse = "  ")))
 
 
 library(ggplot2)
 
 PlotData <- Test$AbsoluteFrequencies %>%
-                pivot_longer(cols = -Server,
+                pivot_longer(cols = -Site,
                              names_to = "Value",
                              values_to = "AbsoluteFrequency") %>%
-                filter(Server != "All")
+                filter(Site != "All")
 
 Plot <- ggplot(data = as.data.frame(PlotData),
-               mapping = aes(fill = Server,
+               mapping = aes(fill = Site,
                              x = Value,
                              y = AbsoluteFrequency)) +
             geom_bar(position = "stack",
@@ -379,7 +381,7 @@ Plot <- ggplot(data = as.data.frame(PlotData),
 Plot <- MakeColumnPlot(DataFrame = PlotData,
                        XFeature = Value,
                        YFeature = AbsoluteFrequency,
-                       GroupingFeature = Server)
+                       GroupingFeature = Site)
 
 
 
@@ -398,7 +400,7 @@ ds.mean(x = "EDS_Patients$PatientAgeAtDiagnosis",
 
 MetaData_EDS_Patients <- ds.GetObjectMetaData(ObjectName = "EDS_Patients")
 
-View(MetaData_EDS_Patients$ServerA$ContentOverview)
+View(MetaData_EDS_Patients$SiteA$ContentOverview)
 
 
 SampleStatistics <- ds.GetSampleStatistics(TableName = "EDS_Patients",
@@ -408,9 +410,9 @@ SampleStatistics <- ds.GetSampleStatistics(TableName = "EDS_Patients",
 TestPlot <- MakeBoxPlot(SampleStatistics = SampleStatistics,
                         AxisTitle_y = "Patient age at diagnosis",
                         FillPalette = c("All" = CCPhosColors$MediumGrey,
-                                        "ServerA" = CCPhosColors$Primary,
-                                        "ServerB" = CCPhosColors$Secondary,
-                                        "ServerC" = CCPhosColors$Tertiary))
+                                        "SiteA" = CCPhosColors$Primary,
+                                        "SiteB" = CCPhosColors$Secondary,
+                                        "SiteC" = CCPhosColors$Tertiary))
 
 TestPlot
 
@@ -426,7 +428,7 @@ TestPlot
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Log out from all servers
+# Log out from all Sites
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 DSI::datashield.logout(CCPConnections)
@@ -446,7 +448,7 @@ DSI::datashield.logout(CCPConnections)
 #                         m = 1,
 #                         seed = 123)
 #
-# SyntheticData <- SyntheticData$ServerTotal$Warning
+# SyntheticData <- SyntheticData$SiteTotal$Warning
 #
 #
 # SyntheticData

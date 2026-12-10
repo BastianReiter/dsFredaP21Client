@@ -6,9 +6,9 @@
 #'
 #' Linked to server-side ASSIGN method \code{DrawSampleDS()}
 #'
-#' @param SourceDataSetName \code{string} - Name of a \code{list} object on server
-#' @param SampleSize \code{integer} - Number of patients per Server
-#' @param SampleName \code{string} - Option to assign subset of 'SourceDataSet' a different object name on servers
+#' @param SourceDataSetName \code{string} - Name of a \code{list} object on sites' servers
+#' @param SampleSize \code{integer} - Number of patients per Site
+#' @param SampleName \code{string} - Option to assign subset of 'SourceDataSet' a different object name on sites' servers
 #' @param DSConnections \code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.
 #' @param DS.async \code{logical} - Value of argument 'async' in \code{DSI::datashield.assign()} / \code{DSI::datashield.aggregate()} - Default: \code{dsFredaClient::Set.DSSettings$DS.async}
 #'

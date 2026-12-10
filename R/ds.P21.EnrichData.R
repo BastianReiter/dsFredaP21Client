@@ -6,8 +6,8 @@
 #'
 #' Linked to server-side ASSIGN method \code{EnrichDataDS()}
 #'
-#' @param RefinedDataSetName \code{string} - Name of the Refined Data Set object on server - Default: 'P21.RefinedDataSet'
-#' @param OutputName \code{string} - Name of output object to be assigned on server - Default: 'EnrichmentOutput'
+#' @param RefinedDataSetName \code{string} - Name of the Refined Data Set object on sites' servers - Default: 'P21.RefinedDataSet'
+#' @param OutputName \code{string} - Name of output object to be assigned on sites' servers - Default: 'EnrichmentOutput'
 #' @param RunAssignmentChecks \code{logical} Indicating whether assignment checks should be performed or omitted for reduced execution time - Default: \code{TRUE}
 #' @param UnpackEnrichedDataSet \code{logical} indicating whether the Enriched Data Set \code{list} should be unpacked so that tables \code{data.frames} are directly accessible - Default: \code{TRUE}
 #' @param DSConnections \code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.
@@ -141,7 +141,7 @@ ds.P21.EnrichData <- function(RefinedDataSetName = "P21.RefinedDataSet",
       Messages$Assignment <- purrr::list_c(Messages$Assignment)
 
       # Add topic element to start of vector
-      Messages$Assignment <- c(Topic = "Object assignment on servers",
+      Messages$Assignment <- c(Topic = "Object assignment on sites' servers",
                                Messages$Assignment)
   }
 
@@ -156,20 +156,20 @@ ds.P21.EnrichData <- function(RefinedDataSetName = "P21.RefinedDataSet",
 
   # Create table object for output
   EnrichmentCompletionCheck <- Messages %>%
-                                      map(\(ServerMessages) tibble(CheckEnrichmentCompletion = ServerMessages$CheckEnrichmentCompletion) ) %>%
-                                      list_rbind(names_to = "ServerName")
+                                      map(\(SiteMessages) tibble(CheckEnrichmentCompletion = SiteMessages$CheckEnrichmentCompletion) ) %>%
+                                      list_rbind(names_to = "SiteName")
 
   # Create vector of messages informing about Enrichment completion
   Messages$EnrichmentCompletion <- Messages %>%
-                                          imap(function(ServerMessages, servername)
+                                          imap(function(SiteMessages, sitename)
                                                {
-                                                  case_when(ServerMessages$CheckEnrichmentCompletion == "green" ~ MakeFunctionMessage(Text = paste0("Enrichment on server '", servername, "' performed successfully!"),
+                                                  case_when(SiteMessages$CheckEnrichmentCompletion == "green" ~ MakeFunctionMessage(Text = paste0("Enrichment at site '", sitename, "' performed successfully!"),
                                                                                                                                  IsClassSuccess = TRUE),
-                                                            ServerMessages$CheckEnrichmentCompletion == "yellow" ~ MakeFunctionMessage(Text = paste0("Enrichment on server '", servername, "' performed with warnings!"),
+                                                            SiteMessages$CheckEnrichmentCompletion == "yellow" ~ MakeFunctionMessage(Text = paste0("Enrichment at site '", sitename, "' performed with warnings!"),
                                                                                                                                   IsClassWarning = TRUE),
-                                                            ServerMessages$CheckEnrichmentCompletion == "red" ~ MakeFunctionMessage(Text = paste0("Enrichment on server '", servername, "' could not be performed!"),
+                                                            SiteMessages$CheckEnrichmentCompletion == "red" ~ MakeFunctionMessage(Text = paste0("Enrichment at site '", sitename, "' could not be performed!"),
                                                                                                                                IsClassFailure = TRUE),
-                                                            TRUE ~ MakeFunctionMessage(Text = paste0("Enrichment on server '", servername, "' could not be assessed."),
+                                                            TRUE ~ MakeFunctionMessage(Text = paste0("Enrichment at site '", sitename, "' could not be assessed."),
                                                                                        IsClassFailure = TRUE))
                                                }) %>%
                                           list_c()

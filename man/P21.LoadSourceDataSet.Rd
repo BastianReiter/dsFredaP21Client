@@ -5,7 +5,7 @@
 \title{P21.LoadSourceDataSet}
 \usage{
 P21.LoadSourceDataSet(
-  ServerSpecifications = NULL,
+  SiteSpecifications = NULL,
   FREDAModule = dsFredaP21Client::FREDAModule.P21,
   ResourceNames.Mapping = NULL,
   ResourceNames.Dictionary = NULL,
@@ -15,13 +15,13 @@ P21.LoadSourceDataSet(
 )
 }
 \arguments{
-\item{ServerSpecifications}{\code{data.frame} - Same \code{data.frame} used for login. Used here only for acquisition of server-specific project names (in case they are differing) - Default: \code{NULL} for virtual project}
+\item{SiteSpecifications}{\code{data.frame} - Same \code{data.frame} used for login. Used here only for acquisition of Site-specific project names (in case they are differing) - Default: \code{NULL} for virtual project}
 
 \item{FREDAModule}{\code{list} - A FREDA module containing meta data and processing settings}
 
 \item{ResourceNames.Mapping}{\code{character vector} - Usually the expected/required (generic) \code{resource} names. Can optionally be a named vector, with the names being expected names of \code{resources} and the vector values being the names of the assigned R \code{data.frames}.}
 
-\item{ResourceNames.Dictionary}{Optional \code{list} of named \code{character vectors} - To enable server-specific mapping of deviating to required resource names. Names of list elements must match server names. For rules that should be applied on all servers, choose form \code{list(All = c('LookupName' = 'RequiredName'))}.}
+\item{ResourceNames.Dictionary}{Optional \code{list} of named \code{character vectors} - To enable Site-specific mapping of deviating to required resource names. Names of list elements must match Site names. For rules that should be applied at all sites, choose form \code{list(All = c('LookupName' = 'RequiredName'))}.}
 
 \item{RunAssignmentChecks}{\code{logical} Indicating whether assignment checks should be performed or omitted for reduced execution time - Default: \code{TRUE}}
 
@@ -34,7 +34,7 @@ A \code{list} of messages
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} \cr\cr
-Load data from resources into R sessions on servers.
+Load data from resources into R sessions on sites' servers.
 }
 \author{
 Bastian Reiter
