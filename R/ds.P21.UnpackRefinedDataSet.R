@@ -1,11 +1,11 @@
 
 #' ds.P21.UnpackRefinedDataSet
 #'
-#' Make tables within Refined Data Set (\code{list} object) directly addressable in R server sessions
+#' Make tables within Refined Data Set (\code{list} object) directly addressable in sites' R server sessions
 #'
 #' Linked to server-side \code{ASSIGN} function \code{ExtractFromListDS()}
 #'
-#' @param RefinedDataSetName \code{string} - Name of Refined Data Set object (list) on server - Default: 'RefinedDataSet'
+#' @param RefinedDataSetName \code{string} - Name of Refined Data Set object (list) on sites servers - Default: 'RefinedDataSet'
 #' @param DSConnections \code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.
 #' @param DS.async \code{logical} - Value of argument 'async' in \code{DSI::datashield.assign()} / \code{DSI::datashield.aggregate()} - Default: \code{dsFredaClient::Set.DSSettings$DS.async}
 #'
@@ -57,7 +57,7 @@ ds.P21.UnpackRefinedDataSet <- function(RefinedDataSetName = "P21.RefinedDataSet
   Messages$Assignment <- purrr::list_c(Messages$Assignment)
 
   # Add topic element to start of vector
-  Messages$Assignment <- c(Topic = "Object assignment on servers",
+  Messages$Assignment <- c(Topic = "Object assignment on sites' servers",
                            Messages$Assignment)
 
 

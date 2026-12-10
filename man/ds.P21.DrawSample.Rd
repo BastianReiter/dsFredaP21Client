@@ -13,11 +13,11 @@ ds.P21.DrawSample(
 )
 }
 \arguments{
-\item{SourceDataSetName}{\code{string} - Name of a \code{list} object on server}
+\item{SourceDataSetName}{\code{string} - Name of a \code{list} object on sites' servers}
 
-\item{SampleSize}{\code{integer} - Number of patients per Server}
+\item{SampleSize}{\code{integer} - Number of patients per Site}
 
-\item{SampleName}{\code{string} - Option to assign subset of 'SourceDataSet' a different object name on servers}
+\item{SampleName}{\code{string} - Option to assign subset of 'SourceDataSet' a different object name on sites' servers}
 
 \item{DSConnections}{\code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.}
 

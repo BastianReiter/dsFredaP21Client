@@ -22,9 +22,9 @@
 \alias{ExploreFeature}
 \alias{ExportPlot}
 \alias{GetEligibleValues}
-\alias{GetServerOpalDBInfo}
-\alias{GetServerResourcesInfo}
-\alias{GetServerWorkspaceInfo}
+\alias{GetSiteOpalDBInfo}
+\alias{GetSiteResourcesInfo}
+\alias{GetSiteWorkspaceInfo}
 \alias{ggTheme}
 \alias{gtTheme}
 \alias{MakeBoxPlot}
@@ -36,6 +36,6 @@ These objects are imported from other packages. Follow the links
 below to see their documentation.
 
 \describe{
-  \item{dsFredaClient}{\code{\link[dsFredaClient:DisplayTimeSeries]{DisplayTimeSeries}}, \code{\link[dsFredaClient:ExploreFeature]{ExploreFeature()}}, \code{\link[dsFredaClient:ExportPlot]{ExportPlot}}, \code{\link[dsFredaClient:GetEligibleValues]{GetEligibleValues()}}, \code{\link[dsFredaClient:GetServerOpalDBInfo]{GetServerOpalDBInfo()}}, \code{\link[dsFredaClient:GetServerResourcesInfo]{GetServerResourcesInfo()}}, \code{\link[dsFredaClient:GetServerWorkspaceInfo]{GetServerWorkspaceInfo()}}, \code{\link[dsFredaClient:MakeBoxPlot]{MakeBoxPlot}}, \code{\link[dsFredaClient:MakeColumnPlot]{MakeColumnPlot}}, \code{\link[dsFredaClient:ds.ExtractFromList]{ds.ExtractFromList()}}, \code{\link[dsFredaClient:ds.FilterTable]{ds.FilterTable()}}, \code{\link[dsFredaClient:ds.GetCrossTab]{ds.GetCrossTab()}}, \code{\link[dsFredaClient:ds.GetDataSetCheck]{ds.GetDataSetCheck()}}, \code{\link[dsFredaClient:ds.GetFeatureInfo]{ds.GetFeatureInfo()}}, \code{\link[dsFredaClient:ds.GetFrequencyTable]{ds.GetFrequencyTable()}}, \code{\link[dsFredaClient:ds.GetObjectMetaData]{ds.GetObjectMetaData()}}, \code{\link[dsFredaClient:ds.GetObjectStatus]{ds.GetObjectStatus()}}, \code{\link[dsFredaClient:ds.GetRefinementReport]{ds.GetRefinementReport()}}, \code{\link[dsFredaClient:ds.GetSampleStatistics]{ds.GetSampleStatistics()}}, \code{\link[dsFredaClient:ds.GetTTEModel]{ds.GetTTEModel()}}, \code{\link[dsFredaClient:ds.GetTableCheck]{ds.GetTableCheck()}}, \code{\link[dsFredaClient:ds.JoinTables]{ds.JoinTables()}}, \code{\link[dsFredaClient:ds.MakeList]{ds.MakeList()}}, \code{\link[dsFredaClient:ds.MutateTable]{ds.MutateTable()}}, \code{\link[dsFredaClient:ggTheme]{ggTheme}}, \code{\link[dsFredaClient:gtTheme]{gtTheme}}}
+  \item{dsFredaClient}{\code{\link[dsFredaClient:DisplayTimeSeries]{DisplayTimeSeries}}, \code{\link[dsFredaClient:ExploreFeature]{ExploreFeature()}}, \code{\link[dsFredaClient:ExportPlot]{ExportPlot}}, \code{\link[dsFredaClient:GetEligibleValues]{GetEligibleValues()}}, \code{\link[dsFredaClient:GetSiteOpalDBInfo]{GetSiteOpalDBInfo()}}, \code{\link[dsFredaClient:GetSiteResourcesInfo]{GetSiteResourcesInfo()}}, \code{\link[dsFredaClient:GetSiteWorkspaceInfo]{GetSiteWorkspaceInfo()}}, \code{\link[dsFredaClient:MakeBoxPlot]{MakeBoxPlot}}, \code{\link[dsFredaClient:MakeColumnPlot]{MakeColumnPlot}}, \code{\link[dsFredaClient:ds.ExtractFromList]{ds.ExtractFromList()}}, \code{\link[dsFredaClient:ds.FilterTable]{ds.FilterTable()}}, \code{\link[dsFredaClient:ds.GetCrossTab]{ds.GetCrossTab()}}, \code{\link[dsFredaClient:ds.GetDataSetCheck]{ds.GetDataSetCheck()}}, \code{\link[dsFredaClient:ds.GetFeatureInfo]{ds.GetFeatureInfo()}}, \code{\link[dsFredaClient:ds.GetFrequencyTable]{ds.GetFrequencyTable()}}, \code{\link[dsFredaClient:ds.GetObjectMetaData]{ds.GetObjectMetaData()}}, \code{\link[dsFredaClient:ds.GetObjectStatus]{ds.GetObjectStatus()}}, \code{\link[dsFredaClient:ds.GetRefinementReport]{ds.GetRefinementReport()}}, \code{\link[dsFredaClient:ds.GetSampleStatistics]{ds.GetSampleStatistics()}}, \code{\link[dsFredaClient:ds.GetTTEModel]{ds.GetTTEModel()}}, \code{\link[dsFredaClient:ds.GetTableCheck]{ds.GetTableCheck()}}, \code{\link[dsFredaClient:ds.JoinTables]{ds.JoinTables()}}, \code{\link[dsFredaClient:ds.MakeList]{ds.MakeList()}}, \code{\link[dsFredaClient:ds.MutateTable]{ds.MutateTable()}}, \code{\link[dsFredaClient:ggTheme]{ggTheme}}, \code{\link[dsFredaClient:gtTheme]{gtTheme}}}
 }}
 

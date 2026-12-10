@@ -4,12 +4,12 @@ export(DisplayTimeSeries)
 export(ExploreFeature)
 export(ExportPlot)
 export(GetEligibleValues)
-export(GetServerOpalDBInfo)
-export(GetServerResourcesInfo)
-export(GetServerWorkspaceInfo)
+export(GetSiteOpalDBInfo)
+export(GetSiteResourcesInfo)
+export(GetSiteWorkspaceInfo)
 export(MakeBoxPlot)
 export(MakeColumnPlot)
-export(P21.CheckServerRequirements)
+export(P21.CheckSiteRequirements)
 export(P21.LoadSourceDataSet)
 export(ds.ExtractFromList)
 export(ds.FilterTable)
@@ -47,9 +47,9 @@ importFrom(dsFredaClient,
   ExploreFeature,
   ExportPlot,
   GetEligibleValues,
-  GetServerOpalDBInfo,
-  GetServerResourcesInfo,
-  GetServerWorkspaceInfo,
+  GetSiteOpalDBInfo,
+  GetSiteResourcesInfo,
+  GetSiteWorkspaceInfo,
   MakeBoxPlot,
   MakeColumnPlot,
   MakeFunctionMessage,

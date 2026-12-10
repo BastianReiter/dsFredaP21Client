@@ -68,7 +68,7 @@ ds.P21.UnpackEnrichedDataSet <- function(EnrichedDataSetName = "P21.EnrichedData
   Messages$Assignment <- purrr::list_c(Messages$Assignment)
 
   # Add topic element to start of vector
-  Messages$Assignment <- c(Topic = "Object assignment on servers",
+  Messages$Assignment <- c(Topic = "Object assignment on sites' servers",
                            Messages$Assignment)
 
 
